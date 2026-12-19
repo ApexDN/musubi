@@ -69,6 +69,8 @@ export default function App() {
   const codeRef = useRef(code);
   const langRef = useRef(language);
   codeRef.current = code; langRef.current = language;
+  const peersRef = useRef<PeerInfo[]>([]);
+  peersRef.current = peers;
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -144,6 +146,16 @@ export default function App() {
     return () => { ch?.unsubscribe(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [myPeerId]);
+
+  // Periodic mesh reconciliation: re-dial dropped DTLS channels even when
+  // presence membership doesn't change (prevents "2 Online · 0 DTLS Mesh").
+  useEffect(() => {
+    const t = window.setInterval(() => {
+      const ids = peersRef.current.map(p => p.peerId).filter(Boolean);
+      if (ids.length) meshRef.current?.syncPeers(ids);
+    }, 4000);
+    return () => window.clearInterval(t);
+  }, []);
 
   // Broadcast code (debounced)
   useEffect(() => {

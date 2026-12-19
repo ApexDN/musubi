@@ -18,6 +18,7 @@ type MeshEvents = {
 export class WebRTCMesh {
   peer: Peer | null = null;
   private conns = new Map<string, DataConnection>();
+  private pending = new Map<string, number>(); // peerId -> dial timestamp (ms)
   private events: MeshEvents;
   private myName: string;
 
@@ -54,21 +55,26 @@ export class WebRTCMesh {
     });
   }
 
-  /** Ensure connections to all known peer ids (full mesh). Deterministic initiator to avoid dupes. */
+  /** Ensure connections to all known peer ids (full mesh).
+   *  Dials any missing peer (pending-guarded), retries dropped channels on
+   *  subsequent syncs (presence sync + periodic reconciliation), and expires
+   *  stuck dials after 15 s so ghost/dead peers don't block reconnection. */
   syncPeers(peerIds: string[]) {
     if (!this.peer) return;
     const myId = this.peer.id;
+    const now = Date.now();
     for (const id of peerIds) {
       if (!id || id === myId) continue;
       if (this.conns.has(id)) continue;
-      // only initiator side connects when myId < id? no - simpler: connect if we don't have it and we are "larger" to avoid glare.
-      if (myId < id) {
-        try {
-          const conn = this.peer.connect(id, { reliable: true });
-          this.wireConn(conn);
-        } catch (e) {
-          console.warn('connect failed', e);
-        }
+      const pendingAt = this.pending.get(id);
+      if (pendingAt && now - pendingAt < 15000) continue; // dial already in flight
+      this.pending.set(id, now);
+      try {
+        const conn = this.peer.connect(id, { reliable: true });
+        this.wireConn(conn);
+      } catch (e) {
+        console.warn('connect failed', e);
+        this.pending.delete(id);
       }
     }
     // cleanup stale
@@ -78,22 +84,28 @@ export class WebRTCMesh {
         this.conns.delete(id);
       }
     }
+    for (const id of [...this.pending.keys()]) {
+      if (!peerIds.includes(id)) this.pending.delete(id);
+    }
     this.events.onConnChange([...this.conns.keys()]);
   }
 
   private wireConn(conn: DataConnection) {
     conn.on('open', () => {
+      this.pending.delete(conn.peer);
       this.conns.set(conn.peer, conn);
       this.events.onConnChange([...this.conns.keys()]);
     });
     conn.on('data', (data) => this.handleData(data as WireMessage, conn));
     conn.on('close', () => {
-      this.conns.delete(conn.peer);
+      this.pending.delete(conn.peer);
+      if (this.conns.get(conn.peer) === conn) this.conns.delete(conn.peer);
       this.events.onConnChange([...this.conns.keys()]);
     });
     conn.on('error', (err) => {
       console.warn('conn error', err);
-      this.conns.delete(conn.peer);
+      this.pending.delete(conn.peer);
+      if (this.conns.get(conn.peer) === conn) this.conns.delete(conn.peer);
       this.events.onConnChange([...this.conns.keys()]);
     });
   }
