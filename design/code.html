@@ -1,0 +1,1115 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MUSUBI — Focus IDE</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'neon-pink': '#FF3B93',
+        'neon-purple': '#8B2FC9',
+        'neon-blue': '#00C2FF',
+        'neon-cyan': '#00E5FF',
+        'background': '#0B0718',
+        'on-background': '#F8FAFC',
+        'surface': '#140E2A',
+        'on-surface': '#F8FAFC',
+        'surface-container': '#1E153D',
+        'on-surface-container': '#F8FAFC',
+        'surface-container-high': '#2C1F58',
+        'on-surface-container-high': '#FFFFFF',
+        'on-surface-variant': '#D8B4FE',
+        'primary': '#FF3B93',
+        'on-primary': '#0B0718',
+        'primary-container': '#4A1259',
+        'on-primary-container': '#FBCFE8',
+        'secondary': '#00C2FF',
+        'on-secondary': '#0B0718',
+        'outline': '#00C2FF',
+        'outline-variant': '#4C1D95',
+        'success': '#00E5FF',
+        'on-success': '#0B0718',
+        'success-container': '#0E3A5C',
+        'on-success-container': '#67E8F9',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#472A00',
+        'on-warning-container': '#FFDDB8',
+        'error': '#EF4444',
+        'on-error': '#1C1C1C',
+        'error-container': '#410004',
+        'on-error-container': '#FFB3AD',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Montserrat"', 'sans-serif'],
+        'title': ['"Montserrat"', 'sans-serif'],
+        'body': ['"Montserrat"', 'sans-serif'],
+        'label': ['"Montserrat"', 'sans-serif'],
+        'code': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'code-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'code-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    /* Pure Black & White Theme Overrides */
+    [data-theme="bw"],
+    [data-theme="bw"] .bg-background {
+      background-color: #000000 !important;
+      color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .bg-surface {
+      background-color: #0A0A0A !important;
+    }
+    [data-theme="bw"] .bg-surface-container {
+      background-color: #141414 !important;
+    }
+    [data-theme="bw"] .bg-surface-container-high {
+      background-color: #1F1F1F !important;
+    }
+    [data-theme="bw"] .bg-primary {
+      background-color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .bg-primary-container {
+      background-color: #1F1F1F !important;
+    }
+    [data-theme="bw"] .bg-success {
+      background-color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .bg-success-container {
+      background-color: #1A1A1A !important;
+    }
+    [data-theme="bw"] .bg-success-container\/60 {
+      background-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    [data-theme="bw"] .bg-error-container\/55 {
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+    [data-theme="bw"] .bg-gradient-to-r,
+    [data-theme="bw"] .bg-gradient-to-br {
+      background-image: linear-gradient(to right, #0A0A0A, #141414) !important;
+    }
+    [data-theme="bw"] .bg-gradient-to-r.from-primary {
+      background-image: linear-gradient(to right, #D4D4D4, #FFFFFF) !important;
+    }
+    [data-theme="bw"] .text-on-background,
+    [data-theme="bw"] .text-on-surface,
+    [data-theme="bw"] .text-on-primary-container,
+    [data-theme="bw"] .text-on-success-container,
+    [data-theme="bw"] .text-primary {
+      color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .text-on-surface-variant,
+    [data-theme="bw"] .text-on-error-container {
+      color: #A3A3A3 !important;
+    }
+    [data-theme="bw"] .text-on-primary {
+      color: #000000 !important;
+    }
+    [data-theme="bw"] .border-outline {
+      border-color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .border-outline-variant {
+      border-color: #2E2E2E !important;
+    }
+    [data-theme="bw"] .border-primary\/40 {
+      border-color: #525252 !important;
+    }
+    [data-theme="bw"] .ring-primary {
+      --tw-ring-color: #FFFFFF !important;
+    }
+    [data-theme="bw"] .musubi-logo-group {
+      fill: #FFFFFF !important;
+    }
+
+    /* Expanding Wave Theme Transition */
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    ::view-transition-old(root) {
+      z-index: 1;
+    }
+    ::view-transition-new(root) {
+      z-index: 9999;
+    }
+    #theme-wave-ring {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-radius: 9999px;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Compact IDE Titlebar -->
+    <header class="sticky top-0 z-20 bg-gradient-to-r from-primary-container via-surface to-success-container border-b border-outline px-gutter-lg py-gutter-sm flex flex-wrap items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <svg viewBox="0 0 176 42" class="h-8 w-auto shrink-0" role="img" aria-label="MUSUBI">
+            <defs>
+              <linearGradient id="musubi-neon-pulse" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#00E5FF"></stop>
+                <stop offset="50%" stop-color="#C084FC"></stop>
+                <stop offset="100%" stop-color="#FF3B93"></stop>
+              </linearGradient>
+            </defs>
+            <g class="musubi-logo-group" fill="url(#musubi-neon-pulse)">
+              <!-- Leading dot -->
+              <circle cx="7" cy="29" r="5"></circle>
+              <!-- M -->
+              <path d="M16 8 H25 L32 20 L39 8 H48 V36 H40 V20 L32 32 L24 20 V36 H16 Z"></path>
+              <!-- U -->
+              <path d="M51 14 H59 V28 H67 V14 H75 V36 H51 Z"></path>
+              <!-- S -->
+              <path d="M78 8 H102 V15 H86 V18 H102 V36 H78 V29 H94 V25 H78 Z"></path>
+              <!-- U (staggered up) -->
+              <path d="M105 6 H113 V22 H121 V6 H129 V30 H105 Z"></path>
+              <!-- B (with rectangular counters) -->
+              <path fill-rule="evenodd" d="M132 10 H156 V21 H153 V24 H158 V36 H132 Z M140 16 V20 H148 V16 Z M140 26 V30 H150 V26 Z"></path>
+              <!-- i -->
+              <rect x="161" y="6" width="9" height="6"></rect>
+              <rect x="161" y="15" width="9" height="21"></rect>
+            </g>
+          </svg>
+          <span class="font-code text-code-sm text-on-surface-variant">IDE Workbench</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs bg-surface-container border border-outline-variant rounded-sm px-gutter-sm py-gutter-xs">
+          <span class="font-code text-code-sm text-on-surface-variant">/room/</span>
+          <span class="font-code text-code-sm text-on-surface tabular-nums" data-design-text-token="code-sm">482-910</span>
+          <button id="copy-room-btn" type="button" aria-label="Copy room link" class="ml-gutter-xs inline-flex items-center justify-center w-5 h-5 rounded-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-sm" aria-hidden="true">content_copy</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <div id="effects-menu-wrap" class="relative">
+          <button id="effects-menu-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="effects-dropdown" class="inline-flex items-center gap-1.5 px-gutter-sm py-gutter-xs rounded-sm border border-outline-variant bg-surface-container text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+            <span class="material-symbols-outlined text-body-sm text-primary" aria-hidden="true">tune</span>
+            <span id="effects-menu-label">Color · Anim On</span>
+            <span class="material-symbols-outlined text-body-sm text-on-surface-variant" aria-hidden="true">expand_more</span>
+          </button>
+
+          <div id="effects-dropdown" role="menu" aria-label="Theme and animation options" hidden class="absolute right-0 mt-1.5 w-56 rounded-sm bg-surface-container border border-outline shadow-xl z-30 p-1.5 flex flex-col gap-1">
+            <div class="px-2 py-1 font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Theme</div>
+            <button id="theme-color-btn" type="button" role="menuitemradio" aria-checked="true" class="w-full flex items-center justify-between px-2 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">palette</span>
+                <span>Color (Neon)</span>
+              </span>
+              <span id="theme-color-check" class="material-symbols-outlined text-body-sm" aria-hidden="true">check</span>
+            </button>
+            <button id="theme-bw-btn" type="button" role="menuitemradio" aria-checked="false" class="w-full flex items-center justify-between px-2 py-1.5 rounded-sm bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">contrast</span>
+                <span>Black &amp; White</span>
+              </span>
+              <span id="theme-bw-check" class="material-symbols-outlined text-body-sm hidden" aria-hidden="true">check</span>
+            </button>
+
+            <div class="my-1 border-t border-outline-variant"></div>
+            <div class="px-2 py-1 font-label text-label-sm uppercase tracking-wider text-on-surface-variant">Background Animation</div>
+            <button id="anim-on-btn" type="button" role="menuitemradio" aria-checked="true" class="w-full flex items-center justify-between px-2 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">auto_awesome</span>
+                <span>Anim: On</span>
+              </span>
+              <span id="anim-on-check" class="material-symbols-outlined text-body-sm" aria-hidden="true">check</span>
+            </button>
+            <button id="anim-off-btn" type="button" role="menuitemradio" aria-checked="false" class="w-full flex items-center justify-between px-2 py-1.5 rounded-sm bg-surface text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+              <span class="inline-flex items-center gap-2">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">motion_photos_off</span>
+                <span>Anim: Off</span>
+              </span>
+              <span id="anim-off-check" class="material-symbols-outlined text-body-sm hidden" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+        <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-success-container text-on-success-container">
+          <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+          <span class="font-label text-label-sm tabular-nums" data-design-text-token="label-sm">4 Online · 3 DTLS Mesh</span>
+        </span>
+        <button id="save-snapshot-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary text-on-primary hover:opacity-90 transition-opacity duration-state-change cursor-pointer">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">bookmark_add</span>
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Save Snapshot</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main IDE Split Grid -->
+    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12">
+
+      <!-- Left Explorer & Peer Rail -->
+      <aside aria-label="Peers and Saved History" class="relative lg:col-span-3 bg-surface border-b lg:border-b-0 lg:border-r border-outline-variant flex flex-col justify-between">
+        <canvas class="pixel-cursor-canvas pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+        <div class="relative z-10 p-gutter-lg flex flex-col gap-gutter-xl">
+
+          <!-- Live Peers Section -->
+          <section aria-label="Connected peers" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+              <h2 class="font-headline text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Active Peers (4)</h2>
+              <span class="font-code text-code-sm text-on-surface-variant tabular-nums">120ms</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Maya (You)</span>
+                </div>
+                <span class="font-code text-code-sm text-on-surface-variant">Host</span>
+              </div>
+
+              <div class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Liam</span>
+                </div>
+                <span class="font-code text-code-sm text-on-success-container">Ln 14</span>
+              </div>
+
+              <div class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Sora</span>
+                </div>
+                <span class="font-code text-code-sm text-on-surface-variant">Idle</span>
+              </div>
+
+              <div class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm bg-surface-container">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+                  <span class="font-body text-body-sm text-on-surface" data-design-text-token="body-sm">Devon</span>
+                </div>
+                <span class="font-code text-code-sm text-on-surface-variant tabular-nums">42.6 MB/s</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Saved History Explorer -->
+          <section aria-label="Saved History Explorer" class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between pb-gutter-xs border-b border-outline-variant">
+              <h2 class="font-headline text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Saved History</h2>
+              <span class="font-code text-code-sm text-on-surface-variant tabular-nums">4 items</span>
+            </div>
+
+            <div class="flex flex-wrap gap-gutter-xs" role="tablist" aria-label="History filter">
+              <button type="button" data-filter="all" class="ide-filter-btn px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm cursor-pointer">All</button>
+              <button type="button" data-filter="code" class="ide-filter-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm cursor-pointer">Code</button>
+              <button type="button" data-filter="file" class="ide-filter-btn px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-on-surface-variant font-label text-label-sm cursor-pointer">Files</button>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <button type="button" data-kind="code" class="ide-history-row w-full text-left px-gutter-sm py-gutter-sm rounded-sm bg-surface-container border border-outline flex items-center justify-between gap-gutter-sm cursor-pointer">
+                <div class="min-w-0">
+                  <div class="font-code text-code-sm text-on-surface truncate">webrtc-backpressure.ts</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Maya · 4m ago</div>
+                </div>
+                <span class="font-label text-label-sm text-on-surface shrink-0">TS</span>
+              </button>
+
+              <button type="button" data-kind="file" class="ide-history-row w-full text-left px-gutter-sm py-gutter-sm rounded-sm bg-surface-container hover:bg-surface-container-high border border-outline-variant flex items-center justify-between gap-gutter-sm cursor-pointer">
+                <div class="min-w-0">
+                  <div class="font-code text-code-sm text-on-surface truncate">architecture-spec.pdf</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Sora · 18.4 MB</div>
+                </div>
+                <span class="font-label text-label-sm text-on-success-container shrink-0">Pinned</span>
+              </button>
+
+              <button type="button" data-kind="file" class="ide-history-row w-full text-left px-gutter-sm py-gutter-sm rounded-sm bg-surface-container hover:bg-surface-container-high border border-outline-variant flex items-center justify-between gap-gutter-sm cursor-pointer">
+                <div class="min-w-0">
+                  <div class="font-code text-code-sm text-on-surface truncate">training-weights-fp16.bin</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Liam · 1.92 GB</div>
+                </div>
+                <span class="font-label text-label-sm text-on-surface-variant shrink-0">P2P</span>
+              </button>
+
+              <button type="button" data-kind="code" class="ide-history-row w-full text-left px-gutter-sm py-gutter-sm rounded-sm bg-surface-container hover:bg-surface-container-high border border-outline-variant flex items-center justify-between gap-gutter-sm cursor-pointer">
+                <div class="min-w-0">
+                  <div class="font-code text-code-sm text-on-surface truncate">shared_history_schema.sql</div>
+                  <div class="font-body text-body-sm text-on-surface-variant">Devon · 1h ago</div>
+                </div>
+                <span class="font-label text-label-sm text-on-surface-variant shrink-0">SQL</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- Storage Meter Footer -->
+        <div class="relative z-10 px-gutter-lg py-gutter-md border-t border-outline-variant flex items-center justify-between">
+          <span class="font-body text-body-sm text-on-surface-variant">Supabase Storage</span>
+          <span class="font-code text-code-sm text-on-surface tabular-nums">18.4 MB / 1 GB</span>
+        </div>
+      </aside>
+
+      <!-- Right Main Editor + Bottom FileMesh Dock -->
+      <main class="lg:col-span-9 flex flex-col bg-background">
+
+        <!-- Editor Tab Bar -->
+        <div class="bg-surface-container border-b border-outline-variant px-gutter-lg flex flex-wrap items-center justify-between gap-gutter-sm">
+          <div class="flex items-center">
+            <div class="px-gutter-md py-gutter-sm bg-background border-r border-outline-variant flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-md text-on-surface-variant" aria-hidden="true">code</span>
+              <span class="font-code text-code-sm text-on-surface">webrtc-backpressure.ts</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm text-on-surface-variant flex items-center gap-gutter-sm">
+              <span class="font-code text-code-sm">shared_history_schema.sql</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-gutter-sm py-gutter-xs">
+            <div class="inline-flex items-center rounded-sm border border-outline-variant bg-surface p-0.5 gap-gutter-xs" role="group" aria-label="Editor view mode">
+              <button id="view-code-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface text-on-surface-variant font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+                Code
+              </button>
+              <button id="view-diff-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change cursor-pointer">
+                <span class="material-symbols-outlined text-body-sm" aria-hidden="true">difference</span>
+                <span>Live Diff</span>
+              </button>
+            </div>
+            <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-outline-variant">
+              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span class="font-code text-code-sm text-on-surface-variant">Realtime Sync · 120ms</span>
+            </span>
+            <button id="copy-code-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-outline-variant text-on-surface hover:bg-surface-container-high transition-colors duration-state-change cursor-pointer">
+              <span class="material-symbols-outlined text-body-sm" aria-hidden="true">content_copy</span>
+              <span class="font-label text-label-sm" data-design-text-token="label-sm">Copy Code</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Full-Width CodePad Surface -->
+        <div class="relative flex-1 bg-gradient-to-br from-background via-surface to-background px-gutter-lg py-gutter-lg font-code text-code-md leading-relaxed overflow-x-auto">
+          <canvas class="pixel-cursor-canvas pointer-events-none absolute inset-0 w-full h-full z-0" aria-hidden="true"></canvas>
+
+          <!-- Live Code Diff View (Active by Default) -->
+          <div id="codepad-diff" class="relative z-10 w-fit max-w-full flex flex-col gap-gutter-md">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-lg px-gutter-md py-gutter-xs rounded-sm bg-surface-container border border-outline-variant">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-body-sm text-on-success-container" aria-hidden="true">compare_arrows</span>
+                <span class="font-label text-label-sm text-on-surface">Live Diff · Maya (Base) → Liam (Live)</span>
+              </div>
+              <div class="flex items-center gap-gutter-md font-code text-code-sm tabular-nums">
+                <span class="text-on-success-container">+3 added</span>
+                <span class="text-on-error-container">−2 removed</span>
+                <span class="text-on-surface-variant">Ln 05–15</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col font-code text-code-md leading-relaxed">
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">01</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">01</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span><span class="text-primary">export async function</span> <span class="text-on-success-container">streamFileWithBackpressure</span>(</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">02</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">02</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg text-on-surface">conn: <span class="text-on-primary-container">DataConnection</span>,</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">03</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">03</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg text-on-surface">file: <span class="text-on-primary-container">File</span></span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">04</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">04</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="text-on-surface">) {</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm bg-error-container/55 text-on-error-container rounded-sm">
+                <span class="select-none text-right tabular-nums">05</span>
+                <span class="select-none text-right tabular-nums"> </span>
+                <span class="select-none font-bold">−</span>
+                <span class="pl-gutter-lg">const CHUNK_SIZE = 32768; // 32 KB chunks</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm bg-success-container/60 text-on-success-container rounded-sm">
+                <span class="select-none text-right tabular-nums"> </span>
+                <span class="select-none text-right tabular-nums">05</span>
+                <span class="select-none font-bold">+</span>
+                <span class="pl-gutter-lg">const CHUNK_SIZE = 65536; // 64 KB chunks</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">06</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">06</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg"><span class="text-primary">const</span> HIGH_WATER = <span class="text-on-success-container">4 * 1024 * 1024</span>; <span class="text-on-surface-variant">// 4 MB pause</span></span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">07</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">07</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg"><span class="text-primary">const</span> dc = conn.dataChannel;</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">09</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">09</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg">conn.send({ type: <span class="text-on-success-container">&#39;file-meta&#39;</span>, name: file.name, size: file.size });</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">11</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">11</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg"><span class="text-primary">for</span> (<span class="text-primary">let</span> offset = <span class="text-on-success-container">0</span>; offset &lt; file.size; offset += CHUNK_SIZE) {</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm bg-error-container/55 text-on-error-container rounded-sm">
+                <span class="select-none text-right tabular-nums">12</span>
+                <span class="select-none text-right tabular-nums"> </span>
+                <span class="select-none font-bold">−</span>
+                <span class="pl-gutter-xl">if (dc.bufferedAmount &gt; 1048576) {</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm bg-success-container/60 text-on-success-container rounded-sm">
+                <span class="select-none text-right tabular-nums"> </span>
+                <span class="select-none text-right tabular-nums">12</span>
+                <span class="select-none font-bold">+</span>
+                <span class="pl-gutter-xl">if (dc.bufferedAmount &gt; HIGH_WATER) {</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">13</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">13</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-section"><span class="text-primary">await new</span> Promise(r =&gt; dc.addEventListener(<span class="text-on-success-container">&#39;bufferedamountlow&#39;</span>, r, { once: <span class="text-on-success-container">true</span> }));</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm bg-success-container/60 text-on-success-container rounded-sm">
+                <span class="select-none text-right tabular-nums"> </span>
+                <span class="select-none text-right tabular-nums">14</span>
+                <span class="select-none font-bold">+</span>
+                <span class="pl-gutter-xl">dc.bufferedAmountLowThreshold = HIGH_WATER / 2; <span class="inline-flex items-center px-gutter-xs rounded-sm bg-primary-container text-on-primary-container border border-primary/40 font-label text-label-sm ml-gutter-xs">Liam editing</span></span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">15</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">16</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-xl">}</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">18</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">19</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="pl-gutter-lg">conn.send({ type: <span class="text-on-success-container">&#39;file-done&#39;</span>, size: file.size });</span>
+              </div>
+
+              <div class="grid grid-cols-[2.25rem_2.25rem_1.5rem_1fr] gap-x-gutter-sm px-gutter-sm">
+                <span class="text-on-surface-variant select-none text-right tabular-nums">19</span>
+                <span class="text-on-surface-variant select-none text-right tabular-nums">20</span>
+                <span class="select-none text-on-surface-variant"> </span>
+                <span class="text-on-surface">}</span>
+              </div>
+            </div>
+          </div>
+
+          <div id="codepad-grid" hidden class="relative z-10 w-fit max-w-full grid grid-cols-[2.25rem_1fr] gap-x-gutter-md">
+            <span class="text-on-surface-variant select-none text-right tabular-nums">01</span>
+            <span><span class="text-primary">export async function</span> <span class="text-on-success-container">streamFileWithBackpressure</span>(</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">02</span>
+            <span class="pl-gutter-lg text-on-surface">conn: <span class="text-on-primary-container">DataConnection</span>,</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">03</span>
+            <span class="pl-gutter-lg text-on-surface">file: <span class="text-on-primary-container">File</span></span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">04</span>
+            <span class="text-on-surface">) {</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">05</span>
+            <span class="pl-gutter-lg"><span class="text-primary">const</span> CHUNK_SIZE = <span class="text-on-success-container">65536</span>; <span class="text-on-surface-variant">// 64 KB chunks</span></span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">06</span>
+            <span class="pl-gutter-lg"><span class="text-primary">const</span> HIGH_WATER = <span class="text-on-success-container">4 * 1024 * 1024</span>; <span class="text-on-surface-variant">// 4 MB pause</span></span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">07</span>
+            <span class="pl-gutter-lg"><span class="text-primary">const</span> dc = conn.dataChannel;</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">08</span>
+            <span> </span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">09</span>
+            <span class="pl-gutter-lg">conn.send({ type: <span class="text-on-success-container">&#39;file-meta&#39;</span>, name: file.name, size: file.size });</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">10</span>
+            <span> </span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">11</span>
+            <span class="pl-gutter-lg"><span class="text-primary">for</span> (<span class="text-primary">let</span> offset = <span class="text-on-success-container">0</span>; offset &lt; file.size; offset += CHUNK_SIZE) {</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">12</span>
+            <span class="pl-gutter-xl"><span class="text-primary">if</span> (dc.bufferedAmount &gt; HIGH_WATER) {</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">13</span>
+            <span class="pl-section"><span class="text-primary">await new</span> Promise(r =&gt; dc.addEventListener(<span class="text-on-success-container">&#39;bufferedamountlow&#39;</span>, r, { once: <span class="text-on-success-container">true</span> }));</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">14</span>
+            <span class="pl-gutter-xl">} <span class="inline-flex items-center px-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm ml-gutter-xs">Liam editing</span></span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">15</span>
+            <span class="pl-gutter-xl"><span class="text-primary">const</span> slice = <span class="text-primary">await</span> file.slice(offset, offset + CHUNK_SIZE).arrayBuffer();</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">16</span>
+            <span class="pl-gutter-xl">dc.send(slice);</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">17</span>
+            <span class="pl-gutter-lg">}</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">18</span>
+            <span class="pl-gutter-lg">conn.send({ type: <span class="text-on-success-container">&#39;file-done&#39;</span>, size: file.size });</span>
+
+            <span class="text-on-surface-variant select-none text-right tabular-nums">19</span>
+            <span class="text-on-surface">}</span>
+          </div>
+        </div>
+
+        <!-- Bottom Docked FileMesh Transfer Terminal -->
+        <section aria-label="FileMesh P2P Transfer Dock" class="relative bg-gradient-to-r from-surface via-primary-container/40 to-success-container/40 border-t border-outline p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="relative z-10 flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-body-md text-on-success-container" aria-hidden="true">terminal</span>
+              <h2 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">FileMesh P2P Dock</h2>
+              <span class="font-body text-body-sm text-on-surface-variant">1 KB – 2 GB+ direct WebRTC DTLS DataChannels</span>
+            </div>
+            <label class="inline-flex items-center gap-gutter-sm cursor-pointer">
+              <input type="checkbox" class="rounded-sm bg-surface-container border-outline-variant text-primary focus:ring-primary">
+              <span class="font-body text-body-sm text-on-surface">Pin ≤ 50 MB to Supabase Cloud</span>
+            </label>
+          </div>
+
+          <div class="relative z-10 grid grid-cols-1 xl:grid-cols-12 gap-gutter-md items-stretch">
+            <!-- Compact Drop Zone -->
+            <div class="xl:col-span-5 rounded-md border border-dashed border-outline bg-gradient-to-br from-primary-container to-success-container px-gutter-lg py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md">
+                <div class="w-10 h-10 rounded-full bg-surface text-on-success-container border border-outline flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-headline-md" aria-hidden="true">cloud_upload</span>
+                </div>
+                <div>
+                  <p class="font-title text-label-lg text-on-surface" data-design-text-token="label-lg">Drop files to stream</p>
+                  <p class="font-body text-body-sm text-on-surface-variant">64 KB chunks · 3 laptops</p>
+                </div>
+              </div>
+              <button type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary font-body text-label-lg shrink-0 cursor-pointer">Select File</button>
+            </div>
+
+            <!-- Live Transfers -->
+            <div class="xl:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+              <div class="rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex flex-col justify-between gap-gutter-xs">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span class="font-code text-code-sm text-on-surface truncate">dataset-v4-raw.tar.zst</span>
+                  <span class="font-code text-code-sm text-on-success-container tabular-nums">68%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-background overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-primary via-neon-purple to-secondary rounded-full w-2/3"></div>
+                </div>
+                <div class="flex items-center justify-between font-code text-code-sm text-on-surface-variant tabular-nums">
+                  <span>1.25 / 1.84 GB · 42.6 MB/s</span>
+                  <span>4 MB OK</span>
+                </div>
+              </div>
+
+              <div class="rounded-md bg-surface-container border border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm min-w-0">
+                  <span class="material-symbols-outlined text-body-md text-on-success-container shrink-0" aria-hidden="true">check_circle</span>
+                  <div class="min-w-0">
+                    <div class="font-code text-code-sm text-on-surface truncate">.env.local.example</div>
+                    <div class="font-body text-body-sm text-on-surface-variant tabular-nums">1.4 KB · 3 peers</div>
+                  </div>
+                </div>
+                <span class="font-label text-label-sm text-on-success-container shrink-0">Verified</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Copy Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-gutter-lg py-gutter-sm rounded-sm bg-surface-container-high border border-outline text-on-surface font-body text-body-sm shadow-lg">
+    Copied to clipboard
+  </div>
+
+  <script>
+    (function () {
+      const toast = document.getElementById('toast');
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 1800);
+      }
+
+      document.getElementById('copy-room-btn')?.addEventListener('click', () => {
+        showToast('Room URL /room/482-910 copied');
+      });
+      document.getElementById('copy-code-btn')?.addEventListener('click', () => {
+        showToast('CodePad snippet copied');
+      });
+      document.getElementById('save-snapshot-btn')?.addEventListener('click', () => {
+        showToast('Snapshot saved to Postgres');
+      });
+
+      const filterBtns = document.querySelectorAll('.ide-filter-btn');
+      const rows = document.querySelectorAll('.ide-history-row');
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach(b => {
+            b.classList.remove('bg-primary', 'text-on-primary');
+            b.classList.add('bg-surface-container', 'text-on-surface-variant');
+          });
+          btn.classList.remove('bg-surface-container', 'text-on-surface-variant');
+          btn.classList.add('bg-primary', 'text-on-primary');
+          rows.forEach(row => {
+            const kind = row.getAttribute('data-kind');
+            row.hidden = filter !== 'all' && kind !== filter;
+          });
+        });
+      });
+
+      const neonPalette = [
+        [0, 229, 255],   // Neon Cyan
+        [192, 132, 252], // Neon Violet
+        [255, 59, 147]   // Neon Pink
+      ];
+      const bwPalette = [
+        [255, 255, 255], // Pure White
+        [212, 212, 212], // Light Gray
+        [163, 163, 163]  // Mid Gray
+      ];
+      const getActivePalette = () => (document.body.dataset.theme === 'bw' ? bwPalette : neonPalette);
+      let animEnabled = true;
+      const animControllers = [];
+
+      document.querySelectorAll('.pixel-cursor-canvas').forEach((canvas) => {
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const cellSize = 18;
+        let cols = 0;
+        let rowsCount = 0;
+        let cells = new Float32Array(0);
+        let colorIdx = new Uint8Array(0);
+        let lastSpawn = 0;
+
+        function getExcludedBox() {
+          const parent = canvas.parentElement;
+          if (!parent) return null;
+          const activeBlock = ['#codepad-grid', '#codepad-diff']
+            .map(sel => parent.querySelector(sel))
+            .find(el => el && !el.hidden);
+          if (!activeBlock) return null;
+          const cRect = canvas.getBoundingClientRect();
+          const gRect = activeBlock.getBoundingClientRect();
+          const pad = 16;
+          return {
+            left: gRect.left - cRect.left - pad,
+            top: gRect.top - cRect.top - pad,
+            right: gRect.right - cRect.left + pad,
+            bottom: gRect.bottom - cRect.top + pad
+          };
+        }
+
+        function sparkCluster(count) {
+          if (cols <= 0 || rowsCount <= 0) return;
+          const excl = getExcludedBox();
+          for (let i = 0; i < count; i++) {
+            const c = Math.floor(Math.random() * cols);
+            const r = Math.floor(Math.random() * rowsCount);
+            const cx = c * cellSize + cellSize * 0.5;
+            const cy = r * cellSize + cellSize * 0.5;
+            if (excl && cx >= excl.left && cx <= excl.right && cy >= excl.top && cy <= excl.bottom) continue;
+
+            const activePalette = getActivePalette();
+            const ci = Math.floor(Math.random() * activePalette.length);
+            const idx = r * cols + c;
+            cells[idx] = 0.75 + Math.random() * 0.25;
+            colorIdx[idx] = ci;
+
+            // Occasional neighboring pixel for organic cluster feel
+            if (Math.random() > 0.45) {
+              const nc = c + (Math.random() > 0.5 ? 1 : -1);
+              const nr = r + (Math.random() > 0.5 ? 1 : -1);
+              if (nc >= 0 && nc < cols && nr >= 0 && nr < rowsCount) {
+                const ncx = nc * cellSize + cellSize * 0.5;
+                const ncy = nr * cellSize + cellSize * 0.5;
+                if (!excl || ncx < excl.left || ncx > excl.right || ncy < excl.top || ncy > excl.bottom) {
+                  const nIdx = nr * cols + nc;
+                  cells[nIdx] = Math.max(cells[nIdx], 0.45 + Math.random() * 0.3);
+                  colorIdx[nIdx] = ci;
+                }
+              }
+            }
+          }
+        }
+
+        function resize() {
+          const parent = canvas.parentElement;
+          if (!parent) return;
+          const rect = parent.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+          canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          cols = Math.ceil(rect.width / cellSize);
+          rowsCount = Math.ceil(rect.height / cellSize);
+          cells = new Float32Array(cols * rowsCount);
+          colorIdx = new Uint8Array(cols * rowsCount);
+          sparkCluster(14);
+        }
+
+        function tick(now) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (!animEnabled) return;
+          const excl = getExcludedBox();
+
+          if (now - lastSpawn > 160) {
+            sparkCluster(2);
+            lastSpawn = now;
+          }
+
+          for (let r = 0; r < rowsCount; r++) {
+            const cy = r * cellSize + cellSize * 0.5;
+            for (let c = 0; c < cols; c++) {
+              const idx = r * cols + c;
+              const cx = c * cellSize + cellSize * 0.5;
+
+              if (excl && cx >= excl.left && cx <= excl.right && cy >= excl.top && cy <= excl.bottom) {
+                cells[idx] = 0;
+                continue;
+              }
+
+              if (cells[idx] > 0.01) {
+                const e = cells[idx];
+                const activePalette = getActivePalette();
+                const [cr, cg, cb] = activePalette[colorIdx[idx] % activePalette.length];
+                const x = c * cellSize + 1;
+                const y = r * cellSize + 1;
+                const size = cellSize - 2;
+
+                ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${(e * 0.24).toFixed(3)})`;
+                ctx.fillRect(x, y, size, size);
+                ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${(e * 0.55).toFixed(3)})`;
+                ctx.lineWidth = 1;
+                ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+
+                cells[idx] *= 0.955;
+              } else {
+                cells[idx] = 0;
+              }
+            }
+          }
+
+          if (animEnabled) requestAnimationFrame(tick);
+        }
+
+        animControllers.push({
+          stop() {
+            cells.fill(0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          },
+          start() {
+            sparkCluster(12);
+            requestAnimationFrame(tick);
+          }
+        });
+
+        if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+          new ResizeObserver(resize).observe(canvas.parentElement);
+        }
+        window.addEventListener('resize', resize);
+        resize();
+        requestAnimationFrame(tick);
+      });
+
+      const viewCodeBtn = document.getElementById('view-code-btn');
+      const viewDiffBtn = document.getElementById('view-diff-btn');
+      const codeGrid = document.getElementById('codepad-grid');
+      const codeDiff = document.getElementById('codepad-diff');
+
+      function setEditorMode(mode) {
+        if (!codeGrid || !codeDiff || !viewCodeBtn || !viewDiffBtn) return;
+        const isDiff = mode === 'diff';
+        codeDiff.hidden = !isDiff;
+        codeGrid.hidden = isDiff;
+
+        viewDiffBtn.classList.toggle('bg-primary', isDiff);
+        viewDiffBtn.classList.toggle('text-on-primary', isDiff);
+        viewDiffBtn.classList.toggle('bg-surface', !isDiff);
+        viewDiffBtn.classList.toggle('text-on-surface-variant', !isDiff);
+
+        viewCodeBtn.classList.toggle('bg-primary', !isDiff);
+        viewCodeBtn.classList.toggle('text-on-primary', !isDiff);
+        viewCodeBtn.classList.toggle('bg-surface', isDiff);
+        viewCodeBtn.classList.toggle('text-on-surface-variant', isDiff);
+      }
+
+      viewCodeBtn?.addEventListener('click', () => setEditorMode('code'));
+      viewDiffBtn?.addEventListener('click', () => setEditorMode('diff'));
+
+      const effectsMenuWrap = document.getElementById('effects-menu-wrap');
+      const effectsMenuBtn = document.getElementById('effects-menu-btn');
+      const effectsDropdown = document.getElementById('effects-dropdown');
+      const effectsMenuLabel = document.getElementById('effects-menu-label');
+
+      const themeColorBtn = document.getElementById('theme-color-btn');
+      const themeBwBtn = document.getElementById('theme-bw-btn');
+      const themeColorCheck = document.getElementById('theme-color-check');
+      const themeBwCheck = document.getElementById('theme-bw-check');
+
+      const animOnBtn = document.getElementById('anim-on-btn');
+      const animOffBtn = document.getElementById('anim-off-btn');
+      const animOnCheck = document.getElementById('anim-on-check');
+      const animOffCheck = document.getElementById('anim-off-check');
+
+      function updateEffectsLabel() {
+        if (!effectsMenuLabel) return;
+        const themeText = document.body.dataset.theme === 'bw' ? 'B&W' : 'Color';
+        const animText = animEnabled ? 'Anim On' : 'Anim Off';
+        effectsMenuLabel.textContent = `${themeText} · ${animText}`;
+      }
+
+      function setDropdownOpen(open) {
+        if (!effectsDropdown || !effectsMenuBtn) return;
+        effectsDropdown.hidden = !open;
+        effectsMenuBtn.setAttribute('aria-expanded', String(open));
+      }
+
+      effectsMenuBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setDropdownOpen(effectsDropdown?.hidden ?? false);
+      });
+
+      document.addEventListener('click', (e) => {
+        if (effectsMenuWrap && !effectsMenuWrap.contains(e.target)) {
+          setDropdownOpen(false);
+        }
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setDropdownOpen(false);
+      });
+
+      const waveRing = document.createElement('div');
+      waveRing.id = 'theme-wave-ring';
+      document.body.appendChild(waveRing);
+
+      function applyThemeDOM(mode) {
+        const isBw = mode === 'bw';
+        if (isBw) {
+          document.body.dataset.theme = 'bw';
+        } else {
+          delete document.body.dataset.theme;
+        }
+
+        if (themeColorBtn && themeBwBtn) {
+          themeBwBtn.setAttribute('aria-checked', String(isBw));
+          themeColorBtn.setAttribute('aria-checked', String(!isBw));
+
+          themeBwBtn.classList.toggle('bg-primary', isBw);
+          themeBwBtn.classList.toggle('text-on-primary', isBw);
+          themeBwBtn.classList.toggle('bg-surface', !isBw);
+          themeBwBtn.classList.toggle('text-on-surface-variant', !isBw);
+
+          themeColorBtn.classList.toggle('bg-primary', !isBw);
+          themeColorBtn.classList.toggle('text-on-primary', !isBw);
+          themeColorBtn.classList.toggle('bg-surface', isBw);
+          themeColorBtn.classList.toggle('text-on-surface-variant', isBw);
+
+          themeColorCheck?.classList.toggle('hidden', isBw);
+          themeBwCheck?.classList.toggle('hidden', !isBw);
+        }
+
+        updateEffectsLabel();
+        showToast(isBw ? 'Switched to Black & White theme' : 'Switched to Neon Color theme');
+      }
+
+      function animateWaveRing(x, y, endRadius, isBw) {
+        const ringColor = isBw ? 'rgba(255, 255, 255, 0.85)' : 'rgba(0, 229, 255, 0.9)';
+        const glowColor = isBw ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 59, 147, 0.45)';
+        waveRing.style.left = `${x}px`;
+        waveRing.style.top = `${y}px`;
+        waveRing.style.border = `3px solid ${ringColor}`;
+        waveRing.style.boxShadow = `0 0 28px 6px ${glowColor}, inset 0 0 24px 4px ${glowColor}`;
+
+        waveRing.animate(
+          [
+            { width: '0px', height: '0px', opacity: 0.95 },
+            { width: `${endRadius * 2}px`, height: `${endRadius * 2}px`, opacity: 0 }
+          ],
+          {
+            duration: 680,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'forwards'
+          }
+        );
+      }
+
+      function setThemeMode(mode) {
+        setDropdownOpen(false);
+        const currentIsBw = document.body.dataset.theme === 'bw';
+        const isBw = mode === 'bw';
+        if (currentIsBw === isBw) return;
+
+        const rect = effectsMenuBtn?.getBoundingClientRect();
+        const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 180;
+        const y = rect ? rect.top + rect.height / 2 : 28;
+        const endRadius = Math.hypot(
+          Math.max(x, window.innerWidth - x),
+          Math.max(y, window.innerHeight - y)
+        );
+
+        animateWaveRing(x, y, endRadius, isBw);
+
+        if (typeof document.startViewTransition === 'function') {
+          const transition = document.startViewTransition(() => {
+            applyThemeDOM(mode);
+          });
+          transition.ready.then(() => {
+            document.documentElement.animate(
+              {
+                clipPath: [
+                  `circle(0px at ${x}px ${y}px)`,
+                  `circle(${endRadius}px at ${x}px ${y}px)`
+                ]
+              },
+              {
+                duration: 680,
+                easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                pseudoElement: '::view-transition-new(root)'
+              }
+            );
+          }).catch(() => {});
+        } else {
+          setTimeout(() => applyThemeDOM(mode), 180);
+        }
+      }
+
+      function setAnimMode(enabled) {
+        setDropdownOpen(false);
+        if (animEnabled === enabled) return;
+        animEnabled = enabled;
+
+        if (animOnBtn && animOffBtn) {
+          animOnBtn.setAttribute('aria-checked', String(animEnabled));
+          animOffBtn.setAttribute('aria-checked', String(!animEnabled));
+
+          animOnBtn.classList.toggle('bg-primary', animEnabled);
+          animOnBtn.classList.toggle('text-on-primary', animEnabled);
+          animOnBtn.classList.toggle('bg-surface', !animEnabled);
+          animOnBtn.classList.toggle('text-on-surface-variant', !animEnabled);
+
+          animOffBtn.classList.toggle('bg-primary', !animEnabled);
+          animOffBtn.classList.toggle('text-on-primary', !animEnabled);
+          animOffBtn.classList.toggle('bg-surface', animEnabled);
+          animOffBtn.classList.toggle('text-on-surface-variant', animEnabled);
+
+          animOnCheck?.classList.toggle('hidden', !animEnabled);
+          animOffCheck?.classList.toggle('hidden', animEnabled);
+        }
+
+        updateEffectsLabel();
+        animControllers.forEach(ctrl => (animEnabled ? ctrl.start() : ctrl.stop()));
+        showToast(animEnabled ? 'Background animation turned on' : 'Background animation turned off');
+      }
+
+      themeColorBtn?.addEventListener('click', () => setThemeMode('color'));
+      themeBwBtn?.addEventListener('click', () => setThemeMode('bw'));
+      animOnBtn?.addEventListener('click', () => setAnimMode(true));
+      animOffBtn?.addEventListener('click', () => setAnimMode(false));
+    })();
+  </script>
+
+
+</body></html>

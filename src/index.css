@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: dark; }
+html, body, #root { min-height: 100%; }
+body { margin: 0; background: #0B0718; }
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+[hidden] { display: none !important; }
+
+/* Pure Black & White Theme Overrides */
+[data-theme="bw"],
+[data-theme="bw"] .bg-background { background-color: #000000 !important; color: #FFFFFF !important; }
+[data-theme="bw"] .bg-surface { background-color: #0A0A0A !important; }
+[data-theme="bw"] .bg-surface-container { background-color: #141414 !important; }
+[data-theme="bw"] .bg-surface-container-high { background-color: #1F1F1F !important; }
+[data-theme="bw"] .bg-primary { background-color: #FFFFFF !important; }
+[data-theme="bw"] .bg-primary-container { background-color: #1F1F1F !important; }
+[data-theme="bw"] .bg-success { background-color: #FFFFFF !important; }
+[data-theme="bw"] .bg-success-container { background-color: #1A1A1A !important; }
+[data-theme="bw"] .bg-success-container\/60 { background-color: rgba(255,255,255,0.14) !important; }
+[data-theme="bw"] .bg-error-container\/55 { background-color: rgba(255,255,255,0.06) !important; }
+[data-theme="bw"] .bg-gradient-to-r,
+[data-theme="bw"] .bg-gradient-to-br { background-image: linear-gradient(to right, #0A0A0A, #141414) !important; }
+[data-theme="bw"] .bg-gradient-to-r.from-primary { background-image: linear-gradient(to right, #D4D4D4, #FFFFFF) !important; }
+[data-theme="bw"] .text-on-background,
+[data-theme="bw"] .text-on-surface,
+[data-theme="bw"] .text-on-primary-container,
+[data-theme="bw"] .text-on-success-container,
+[data-theme="bw"] .text-primary { color: #FFFFFF !important; }
+[data-theme="bw"] .text-on-surface-variant,
+[data-theme="bw"] .text-on-error-container { color: #A3A3A3 !important; }
+[data-theme="bw"] .text-on-primary { color: #000000 !important; }
+[data-theme="bw"] .border-outline { border-color: #FFFFFF !important; }
+[data-theme="bw"] .border-outline-variant { border-color: #2E2E2E !important; }
+[data-theme="bw"] .border-primary\/40 { border-color: #525252 !important; }
+[data-theme="bw"] .musubi-logo-group { fill: #FFFFFF !important; }
+
+#theme-wave-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-new(root) { z-index: 999; }
+::view-transition-old(root) { z-index: 1; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #140E2A; }
+::-webkit-scrollbar-thumb { background: #4C1D95; border-radius: 8px; }
