@@ -1,5 +1,9 @@
 import type { FileMeta, TransferState } from '../types';
 
+// Keep an in-tab Blob copy (for the Download button) up to this size.
+// Larger files stream to disk only, to keep RAM flat on 2 GB transfers.
+const KEEP_BLOB_MAX_BYTES = 250 * 1024 * 1024;
+
 type Sink = {
   meta: FileMeta;
   received: number;
@@ -36,7 +40,9 @@ export class DiskReceiver {
       try {
         const handle = await (window as any).showSaveFilePicker({ suggestedName: meta.name });
         sink.writable = await handle.createWritable();
-        sink.chunks = undefined; // stream to disk
+        // Dual-save: also keep an in-tab Blob (≤250 MB) so the transfer card
+        // can offer a Download button to re-save anytime during the session.
+        sink.chunks = meta.size <= KEEP_BLOB_MAX_BYTES ? [] : undefined;
       } catch (e) {
         // user cancelled or API failed -> fall back to blob
         console.warn('FSA picker cancelled/failed, falling back to blob', e);
@@ -62,6 +68,7 @@ export class DiskReceiver {
     if (!sink) return;
     if (sink.writable) {
       await sink.writable.write(chunk);
+      if (sink.chunks) sink.chunks.push(chunk.slice(0)); // session copy for Download button
     } else {
       sink.chunks!.push(chunk);
     }
@@ -94,6 +101,11 @@ export class DiskReceiver {
     try {
       if (sink.writable) {
         await sink.writable.close();
+        // Session copy for the card Download button (already saved to disk above).
+        if (sink.chunks && sink.chunks.length > 0) {
+          const blob = new Blob(sink.chunks, { type: 'application/octet-stream' });
+          if (blob.size <= KEEP_BLOB_MAX_BYTES) blobUrl = URL.createObjectURL(blob);
+        }
       } else {
         const blob = new Blob(sink.chunks || [], { type: 'application/octet-stream' });
         const url = URL.createObjectURL(blob);
@@ -103,9 +115,9 @@ export class DiskReceiver {
         document.body.appendChild(a);
         a.click();
         a.remove();
-        // Keep the URL alive (≤150 MB) so the UI can offer a Download button to re-save.
+        // Keep the URL alive (≤250 MB) so the UI can offer a Download button to re-save.
         // Larger blobs are revoked quickly to protect memory on fallback browsers.
-        if (blob.size <= 150 * 1024 * 1024) {
+        if (blob.size <= KEEP_BLOB_MAX_BYTES) {
           blobUrl = url;
         } else {
           setTimeout(() => URL.revokeObjectURL(url), 4000);
