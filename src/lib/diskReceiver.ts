@@ -80,9 +80,9 @@ export class DiskReceiver {
     });
   }
 
-  async finalize(id: string, reportedSize: number): Promise<boolean> {
+  async finalize(id: string, reportedSize: number): Promise<{ ok: boolean; blobUrl: string | null }> {
     const sink = this.sinks.get(id);
-    if (!sink) return false;
+    if (!sink) return { ok: false, blobUrl: null };
     const ok = sink.received === reportedSize && reportedSize === sink.meta.size;
     this.events.onTransfer({
       id, name: sink.meta.name, size: sink.meta.size,
@@ -90,6 +90,7 @@ export class DiskReceiver {
       status: ok ? 'verifying' : 'error', peerName: sink.meta.from,
     });
 
+    let blobUrl: string | null = null;
     try {
       if (sink.writable) {
         await sink.writable.close();
@@ -102,7 +103,13 @@ export class DiskReceiver {
         document.body.appendChild(a);
         a.click();
         a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        // Keep the URL alive (≤150 MB) so the UI can offer a Download button to re-save.
+        // Larger blobs are revoked quickly to protect memory on fallback browsers.
+        if (blob.size <= 150 * 1024 * 1024) {
+          blobUrl = url;
+        } else {
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }
       }
     } catch (e) {
       console.error('finalize write failed', e);
@@ -111,7 +118,7 @@ export class DiskReceiver {
         direction: 'in', status: 'error', peerName: sink.meta.from,
       });
       this.sinks.delete(id);
-      return false;
+      return { ok: false, blobUrl: null };
     }
 
     this.events.onTransfer({
@@ -119,6 +126,6 @@ export class DiskReceiver {
       direction: 'in', status: ok ? 'done' : 'error', peerName: sink.meta.from,
     });
     this.sinks.delete(id);
-    return ok;
+    return { ok, blobUrl: ok ? blobUrl : null };
   }
 }

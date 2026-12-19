@@ -54,6 +54,8 @@ export default function App() {
   const [filter, setFilter] = useState<'all'|'code'|'file'>('all');
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [transfers, setTransfers] = useState<TransferState[]>([]);
+  const [transferDownloads, setTransferDownloads] = useState<Record<string, string>>({});
+  const [historyDownloads, setHistoryDownloads] = useState<Record<string, string>>({});
   const [pinToCloud, setPinToCloud] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [theme, setTheme] = useState<'color'|'bw'>('color');
@@ -86,14 +88,31 @@ export default function App() {
       onFileMeta: async (meta) => { await receiver.prepare(meta); },
       onFileChunk: async (id, chunk) => { await receiver.pushChunk(id, chunk); },
       onFileDone: async (done) => {
-        const ok = await receiver.finalize(done.id, done.size);
+        const { ok, blobUrl } = await receiver.finalize(done.id, done.size);
+        if (ok && blobUrl) {
+          setTransferDownloads(prev => ({ ...prev, [done.id]: blobUrl }));
+        }
         // log to history
         const item = {
           room_code: roomCode, sender_name: 'Peer', item_type: 'file_p2p' as const,
           title: transfersRefName(done.id) || 'file', language: null, content: null,
           file_size: done.size, storage_path: null,
         };
-        if (ok && isSupabaseConfigured) { saveHistory(item).then((r) => { if (r) setHistory(h => [r, ...h]); }); }
+        if (ok && isSupabaseConfigured) {
+          saveHistory(item).then((r) => {
+            if (r) {
+              setHistory(h => [r, ...h]);
+              if (blobUrl) setHistoryDownloads(prev => ({ ...prev, [r.id]: blobUrl }));
+            }
+          });
+        } else if (ok && !isSupabaseConfigured) {
+          const local: HistoryItem = { ...item, id: uid(), created_at: new Date().toISOString() };
+          setHistory(h => [local, ...h]);
+          if (blobUrl) setHistoryDownloads(prev => ({ ...prev, [local.id]: blobUrl }));
+        }
+        if (ok) {
+          showToast(blobUrl ? `Received ✓ ${item.title} — tap Download to save again` : `Received ✓ ${item.title} saved to disk`);
+        }
       },
       onTransfer: (t) => setTransfers(prev => upsertTransfer(prev, t)),
       onError: (msg) => console.warn('mesh:', msg),
@@ -338,6 +357,29 @@ export default function App() {
                       <span className="font-label text-label-sm text-on-surface-variant">
                         {item.item_type === 'code' ? (item.language || 'code').slice(0,4).toUpperCase() : item.item_type === 'file_cloud' ? 'Pinned' : 'P2P'}
                       </span>
+                      {item.item_type === 'file_cloud' && item.storage_path && getPublicFileUrl(item.storage_path) ? (
+                        <a href={getPublicFileUrl(item.storage_path)!} target="_blank" rel="noreferrer" download={item.title}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm cursor-pointer hover:opacity-90"
+                          aria-label={`Download ${item.title}`}>
+                          <span className="material-symbols-outlined text-body-sm" aria-hidden="true">download</span>
+                          Download
+                        </a>
+                      ) : item.item_type !== 'code' && historyDownloads[item.id] ? (
+                        <a href={historyDownloads[item.id]} download={item.title}
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-primary text-on-primary font-label text-label-sm cursor-pointer hover:opacity-90"
+                          aria-label={`Download ${item.title}`}>
+                          <span className="material-symbols-outlined text-body-sm" aria-hidden="true">download</span>
+                          Download
+                        </a>
+                      ) : item.item_type !== 'code' ? (
+                        <button type="button" disabled
+                          title="P2P log only — file bytes were only on your device during the live transfer. Ask the sender to resend, ideally with Pin to Cloud ticked."
+                          className="inline-flex items-center gap-1 px-2 py-1 rounded-sm bg-surface-container-high text-on-surface-variant font-label text-label-sm opacity-50 cursor-not-allowed"
+                          aria-label="Download unavailable for P2P log">
+                          <span className="material-symbols-outlined text-body-sm" aria-hidden="true">download</span>
+                          Download
+                        </button>
+                      ) : null}
                       <button type="button" onClick={() => onDeleteHistory(item)} className="text-on-surface-variant hover:text-on-surface cursor-pointer" aria-label="Delete">
                         <span className="material-symbols-outlined text-body-sm">close</span>
                       </button>
@@ -374,6 +416,7 @@ export default function App() {
             onPinToggle={setPinToCloud}
             onSendFile={onSendFile}
             peerCount={meshCount}
+            downloads={transferDownloads}
           />
         </div>
       </div>

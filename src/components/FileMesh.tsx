@@ -18,9 +18,10 @@ type Props = {
   onPinToggle: (v: boolean) => void;
   onSendFile: (file: File) => void;
   peerCount: number;
+  downloads?: Record<string, string>;
 };
 
-export default function FileMesh({ transfers, pinToCloud, onPinToggle, onSendFile, peerCount }: Props) {
+export default function FileMesh({ transfers, pinToCloud, onPinToggle, onSendFile, peerCount, downloads }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
 
@@ -88,9 +89,17 @@ export default function FileMesh({ transfers, pinToCloud, onPinToggle, onSendFil
               <div className="w-full h-2 rounded-full bg-background overflow-hidden">
                 <div className="h-full bg-gradient-to-r from-primary via-neon-purple to-secondary rounded-full transition-all" style={{ width: `${t.progress}%` }} />
               </div>
-              <div className="flex items-center justify-between font-code text-code-sm text-on-surface-variant tabular-nums">
+              <div className="flex items-center justify-between font-code text-code-sm text-on-surface-variant tabular-nums gap-gutter-sm">
                 <span>{fmtBytes((t.progress/100)*t.size)} / {fmtBytes(t.size)} · {fmtSpeed(t.speedBps)}</span>
-                <span>{t.status === 'done' ? (t.direction === 'in' ? 'Verified' : 'Sent') : t.status}</span>
+                {t.status === 'done' && t.direction === 'in' && downloads?.[t.id] ? (
+                  <a href={downloads[t.id]} download={t.name}
+                    className="inline-flex items-center gap-1 px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary font-label text-label-sm cursor-pointer hover:opacity-90 shrink-0">
+                    <span className="material-symbols-outlined text-body-sm" aria-hidden="true">download</span>
+                    Download
+                  </a>
+                ) : (
+                  <span>{t.status === 'done' ? (t.direction === 'in' ? (t.status === 'done' ? 'Verified · Saved ✓' : 'Verified') : 'Sent') : t.status}</span>
+                )}
               </div>
             </div>
           ))}
